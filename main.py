@@ -22,6 +22,8 @@ def write_entry():
         raise ValueError("entry text must not be only whitespace")
     if "\n" in TEXT or "\r" in TEXT:
         raise ValueError("entry text must be exactly one line")
+    if not TEXT.endswith(".") or TEXT.count(".") != 1:
+        raise ValueError("entry text must be exactly one sentence")
     TEXT.encode("utf-8")  # gate reads the file as UTF-8; fail early if not
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
@@ -29,6 +31,10 @@ def write_entry():
     except OSError:
         out_dir = os.path.join(os.getcwd(), "output")
         os.makedirs(out_dir, exist_ok=True)
+    try:
+        os.chmod(out_dir, 0o755)
+    except OSError:
+        pass
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
